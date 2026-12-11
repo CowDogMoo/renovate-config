@@ -134,7 +134,7 @@ Preset files are JSON with comments (`.json`), because Renovate looks up
 | Preset | Extend with | What it does |
 | --- | --- | --- |
 | [default](default.json) | `github>CowDogMoo/renovate-config` | Base for every repo, described below |
-| [go](go.json) | `github>CowDogMoo/renovate-config:go` | `go mod tidy` and import path updates after bumps, bumps the `go` directive, skips majors of indirect modules, tracks `GOLANGCI_VERSION` envs and pinned `go install` lines in `*.sh` |
+| [go](go.json) | `github>CowDogMoo/renovate-config:go` | `go mod tidy` and import path updates after bumps, bumps the `go` directive, skips ordinary majors of indirect modules, enables OSV vulnerability fixes without a release cooldown, tracks `GOLANGCI_VERSION` envs and pinned `go install` lines in `*.sh` |
 | [ansible-collection](ansible-collection.json) | `github>CowDogMoo/renovate-config:ansible-collection` | Groups Galaxy collections and roles into one PR and tracks `TASK_VERSION` envs |
 | [rust](rust.json) | `github>CowDogMoo/renovate-config:rust` | Groups Rust toolchain bumps, tracks `RUST_VERSION` envs, automerges `Cargo.lock` maintenance |
 
@@ -149,7 +149,7 @@ The default preset:
   which the old per-repo allowlists left out
 - automerges GitHub Actions majors the same way; majors for every other
   manager, including pre-commit and Galaxy, wait for review
-- holds each release for 3 days (`minimumReleaseAge`) and opens no branch until
+- holds ordinary releases for 3 days (`minimumReleaseAge`) and opens no branch until
   that has passed (`internalChecksFilter: strict`). Releases without a
   timestamp are let through and reported on the dashboard
 - rebases a branch whenever it falls behind its base branch. The value is set
@@ -168,6 +168,21 @@ The default preset:
 - tracks `GO_VERSION` and `PYTHON_VERSION` envs in workflows
 - uses the `renovate` label, the `renovate-dashboard` dashboard label and the
   "Renovate Dashboard 🤖" dashboard title
+
+The Go preset enables [`osvVulnerabilityAlerts`](https://docs.renovatebot.com/configuration-options/#osvvulnerabilityalerts)
+and sets [`vulnerabilityAlerts`](https://docs.renovatebot.com/configuration-options/#vulnerabilityalerts)
+to `enabled: true` and `minimumReleaseAge: null`. Renovate can therefore propose
+fixes for vulnerable direct and indirect modules listed in `go.mod`, including
+indirect majors, as soon as a fixed version is available in its OSV data and
+module lookup. Ordinary indirect updates remain disabled by the Go manager's
+defaults and the indirect-major rule; ordinary releases keep the 3-day cooldown.
+This does not scan dependencies absent from `go.mod` or determine whether
+vulnerable code is reachable, as `govulncheck` does.
+
+For example, an indirect `golang.org/x/net v0.63.0` entry affected by
+[`GO-2026-7051`](https://osv.dev/vulnerability/GO-2026-7051) is eligible for a
+security PR to `v0.64.0` without waiting 3 days. This is based on Renovate's
+documented vulnerability behavior, not a live dry run against a consumer repo.
 
 ## Override locally
 

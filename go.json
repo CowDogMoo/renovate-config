@@ -3,6 +3,13 @@
   // Go modules and Go tooling: github>CowDogMoo/renovate-config:go
   "description": "Go repos: tidy go.mod after updates, bump the go directive, and track golangci-lint and go install pins",
   "postUpdateOptions": ["gomodTidy", "gomodUpdateImportPaths"],
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    // Enable fixes for manager-disabled indirect modules, including majors.
+    "enabled": true,
+    // Security fixes bypass the shared release cooldown; ordinary updates do not.
+    "minimumReleaseAge": null
+  },
   "packageRules": [
     {
       "description": "Bump the go.mod go directive; the default range strategy treats it as a minimum and never moves it. Libraries that want a low floor can override rangeStrategy locally",
