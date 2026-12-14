@@ -350,3 +350,19 @@ for f in default.json go.json ansible-collection.json rust.json .github/renovate
 done
 actionlint
 ```
+
+A preset change that affects grouping or the cooldown can be checked against a
+consumer repo without pushing anything. Clone the repo at a commit from before
+the bump, inline the working-tree presets into its `.github/renovate.json5` in
+place of the `github>CowDogMoo/renovate-config` entries, and run:
+
+```bash
+GITHUB_COM_TOKEN="$(gh auth token)" LOG_LEVEL=debug LOG_FORMAT=json \
+  npx --yes renovate --platform=local --dry-run=full > renovate.jsonl
+```
+
+The `packageFiles with updates` record lists every occurrence with its
+`branchName`, `releaseTimestamp` and `pendingChecks`. A branch opens without
+every occurrence of a bump when some of its occurrences are pending and others
+are not. To see that while all of them are already past 3 days, set a
+`minimumReleaseAge` in the clone's config that falls between their timestamps.
