@@ -41,8 +41,31 @@
       "matchDepNames": ["python"],
       "allowedVersions": "!/^v?3\\.15(\\D|$)/"
     },
+    // minimumReleaseAge and internalChecksFilter judge each occurrence of a
+    // dependency against its own datasource's release timestamp, and a branch
+    // that has one passing occurrence drops the pending ones. When the same
+    // toolchain is read from two datasources that date one release hours or a
+    // day apart, the earlier half opens, automerges, and the rest arrives later
+    // as a second PR with the same branch and title. Reading every occurrence
+    // from one datasource gives every occurrence one timestamp.
     {
-      "description": "One PR for every Go toolchain bump: go.mod go/toolchain directives, GO_VERSION envs and setup-go go-version, so a Go bump never splits into PRs that each fail alone",
+      "description": "Date every Go toolchain occurrence by go.dev: setup-go go-version (actions/go-versions releases) and golang/go tag pins otherwise clear the cooldown at a different time from go.mod and GO_VERSION, which splits one Go bump into two PRs",
+      "matchDatasources": ["github-releases", "github-tags"],
+      "matchPackageNames": ["actions/go-versions", "golang/go"],
+      "overrideDatasource": "golang-version",
+      "overridePackageName": "go",
+      "extractVersion": "^v?(?<version>\\d+\\.\\d+\\.\\d+)$"
+    },
+    {
+      "description": "Date every Python occurrence by python.org: setup-python python-version (actions/python-versions releases) and python/cpython tag pins otherwise clear the cooldown at a different time from PYTHON_VERSION, which splits one Python bump into two PRs",
+      "matchDatasources": ["github-releases", "github-tags"],
+      "matchPackageNames": ["actions/python-versions", "python/cpython"],
+      "overrideDatasource": "python-version",
+      "overridePackageName": "python",
+      "extractVersion": "^v?(?<version>\\d+\\.\\d+\\.\\d+)$"
+    },
+    {
+      "description": "One PR for every Go toolchain bump: go.mod go/toolchain directives, GO_VERSION envs, setup-go go-version and golang/go tag pins, so a Go bump never splits into PRs that each fail alone",
       "matchDatasources": ["golang-version", "github-releases"],
       "matchPackageNames": ["go", "golang", "actions/go-versions"],
       "groupName": "golang"
