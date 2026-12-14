@@ -152,6 +152,15 @@ The default preset:
 - holds ordinary releases for 3 days (`minimumReleaseAge`) and opens no branch until
   that has passed (`internalChecksFilter: strict`). Releases without a
   timestamp are let through and reported on the dashboard
+- dates every Go and Python occurrence from one datasource, so one bump opens
+  one PR. Renovate checks the cooldown per occurrence against that
+  occurrence's datasource, and drops the still-pending occurrences from a
+  branch once one occurrence passes. Go 1.27.5 is dated 2026-12-08 by go.dev
+  but 2026-12-09 15:41 UTC by the `actions/go-versions` release `setup-go`
+  reads, so the `GO_VERSION` half opened and automerged and the `setup-go` half
+  came back a day later as a second PR with the same title. `setup-go` and
+  `golang/go` tag pins are therefore looked up on `golang-version`, and
+  `setup-python` and `python/cpython` tag pins on `python-version`
 - rebases a branch whenever it falls behind its base branch. The value is set
   explicitly because merge-queue repos turn `auto` into `conflicted`, which
   never rebases a branch that is only behind
@@ -162,8 +171,8 @@ The default preset:
   pins. It only stops new updates, so a repo already on 3.15.0 has to move
   back by hand. Lift the rule once ansible-core supports 3.15
 - puts every Go toolchain bump in one `golang` PR: the go.mod `go` and
-  `toolchain` lines, `GO_VERSION` envs in workflows and `setup-go`
-  `go-version` values
+  `toolchain` lines, `GO_VERSION` envs in workflows, `setup-go`
+  `go-version` values and `# renovate:` pins of `golang/go` tags
 - puts `.hooks/requirements.txt` updates in one `hook requirements` PR
 - tracks `GO_VERSION` and `PYTHON_VERSION` envs in workflows
 - uses the `renovate` label, the `renovate-dashboard` dashboard label and the
